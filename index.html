@@ -1,34 +1,126 @@
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, Arial, sans-serif;
+        background: #f8f8f8;
+    }
+    .form-table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 500px;
+        margin: 24px auto 0 auto;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .form-table td {
+        padding: 12px 8px;
+        vertical-align: middle;
+        width: 50%;
+    }
+    .form-table label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 2px;
+    }
+    .form-table input[type="number"] {
+        width: 100%;
+        padding: 8px;
+        font-size: 1em;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .button-row {
+        text-align: center;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+    #calc {
+        width: 90%;
+        max-width: 220px;
+        padding: 12px;
+        font-size: 1.1em;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        transition: background 0.2s;
+    }
+    #calc:hover {
+        background: #0056b3;
+    }
+    #out {
+        font-size: 1em;
+        background: #f4f4f4;
+        border-radius: 4px;
+        padding: 10px;
+        min-height: 2em;
+        margin-top: 8px;
+        white-space: pre-wrap;
+    }
+    @media (max-width: 600px) {
+        .form-table {
+        max-width: 98vw;
+        font-size: 1em;
+        }
+        .form-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 20px;
+        }
+        .form-table tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 0;
+        }
+        .button-row {
+        padding-top: 20px;
+        padding-bottom: 20px;
+        }
+        #calc {
+        width: 100%;
+        max-width: none;
+        }
+    }
+</style>
 <!-- Minimal HTML demo (optional) -->
 <div>
-  <table style="border-collapse:collapse; width: 100%; max-width: 400px;">
+  <table class="form-table">
     <tr>
-      <td style="padding:4px; width:50%;"><label for="initial">Initial ($):</label></td>
-      <td style="padding:4px; width:50%;"><input id="initial" type="number" value="1000"></td>
+  <td><label for="initial">Initial ($):</label></td>
+  <td><input id="initial" type="number" value="1000"></td>
     </tr>
     <tr>
-      <td style="padding:4px;"><label for="f">Trade % of account (f):</label></td>
-      <td style="padding:4px;"><input id="f" type="number" value="1"></td>
+  <td><label for="f">Trade % of account (f):</label></td>
+  <td><input id="f" type="number" value="1"></td>
     </tr>
     <tr>
-      <td style="padding:4px;"><label for="r">Avg return per trade % (r):</label></td>
-      <td style="padding:4px;"><input id="r" type="number" value="60"></td>
+  <td><label for="r">Avg return per trade % (r):</label></td>
+  <td><input id="r" type="number" value="60"></td>
     </tr>
     <tr>
-      <td style="padding:4px;"><label for="n">Trades per day (n):</label></td>
-      <td style="padding:4px;"><input id="n" type="number" value="2"></td>
+  <td><label for="n">Trades per day (n):</label></td>
+  <td><input id="n" type="number" value="2"></td>
     </tr>
     <tr>
-      <td style="padding:4px;"><label for="days">Days:</label></td>
-      <td style="padding:4px;"><input id="days" type="number" value="120"></td>
+  <td><label for="days">Days:</label></td>
+  <td><input id="days" type="number" value="120"></td>
     </tr>
     <tr>
-      <td colspan="2" style="text-align:center; padding:8px;"><button id="calc">Calculate</button></td>
+  <td colspan="2" class="button-row"><button id="calc">Calculate</button></td>
     </tr>
     <tr>
-      <td colspan="2" style="padding:8px;"><pre id="out"></pre></td>
+  <td colspan="2"><pre id="out"></pre></td>
     </tr>
   </table>
 </div>
+
 
 <script>
 // ----- Core math -----
