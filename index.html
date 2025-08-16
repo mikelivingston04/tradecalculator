@@ -1,0 +1,89 @@
+<!-- Minimal HTML demo (optional) -->
+<div>
+  <table style="border-collapse:collapse; width: 100%; max-width: 400px;">
+    <tr>
+      <td style="padding:4px; width:50%;"><label for="initial">Initial ($):</label></td>
+      <td style="padding:4px; width:50%;"><input id="initial" type="number" value="1000"></td>
+    </tr>
+    <tr>
+      <td style="padding:4px;"><label for="f">Trade % of account (f):</label></td>
+      <td style="padding:4px;"><input id="f" type="number" value="1"></td>
+    </tr>
+    <tr>
+      <td style="padding:4px;"><label for="r">Avg return per trade % (r):</label></td>
+      <td style="padding:4px;"><input id="r" type="number" value="60"></td>
+    </tr>
+    <tr>
+      <td style="padding:4px;"><label for="n">Trades per day (n):</label></td>
+      <td style="padding:4px;"><input id="n" type="number" value="2"></td>
+    </tr>
+    <tr>
+      <td style="padding:4px;"><label for="days">Days:</label></td>
+      <td style="padding:4px;"><input id="days" type="number" value="120"></td>
+    </tr>
+    <tr>
+      <td colspan="2" style="text-align:center; padding:8px;"><button id="calc">Calculate</button></td>
+    </tr>
+    <tr>
+      <td colspan="2" style="padding:8px;"><pre id="out"></pre></td>
+    </tr>
+  </table>
+</div>
+
+<script>
+// ----- Core math -----
+
+// Simple: uses average per-trade return r (percent), trade fraction f (percent)
+function futureValueSimple(A0, fPercent, rPercent, tradesPerDay, days) {
+  const f = fPercent / 100;      // e.g., 1% -> 0.01
+  const r = rPercent / 100;      // e.g., 60% -> 0.60
+  const g = 1 + f * r;           // per-trade growth factor
+  const G = Math.pow(g, tradesPerDay); // per-day growth factor
+  return A0 * Math.pow(G, days);
+}
+
+// Advanced: separate win rate and avg win/loss on the traded slice
+function futureValueWinLoss(A0, fPercent, winRatePercent, avgWinPercent, avgLossPercent, tradesPerDay, days) {
+  const f = fPercent / 100;
+  const p = winRatePercent / 100;
+  const Rw = avgWinPercent / 100;     // e.g., +60% -> 0.60
+  const Rl = avgLossPercent / 100;    // e.g., -100% -> -1.00
+  const expectedTradeReturn = p * Rw + (1 - p) * Rl;
+  const g = 1 + f * expectedTradeReturn;
+  const G = Math.pow(g, tradesPerDay);
+  return A0 * Math.pow(G, days);
+}
+
+// Build a month-by-month schedule (30-day months by default)
+function buildScheduleByMonth(A0, fPercent, rPercent, tradesPerDay, months, daysPerMonth = 30) {
+  const rows = [];
+  for (let m = 1; m <= months; m++) {
+    const days = m * daysPerMonth;
+    const value = futureValueSimple(A0, fPercent, rPercent, tradesPerDay, days);
+    rows.push({ month: m, days, value });
+  }
+  return rows;
+}
+
+// ----- Tiny UI glue (optional) -----
+document.getElementById('calc').addEventListener('click', () => {
+  const A0 = parseFloat(document.getElementById('initial').value || '0');
+  const f = parseFloat(document.getElementById('f').value || '0');
+  const r = parseFloat(document.getElementById('r').value || '0');
+  const n = parseInt(document.getElementById('n').value || '0', 10);
+  const days = parseInt(document.getElementById('days').value || '0', 10);
+
+  const fv = futureValueSimple(A0, f, r, n, days);
+  const schedule = buildScheduleByMonth(A0, f, r, n, 12);
+
+  const fmt = x => x.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+  const lines = [
+    `Future value after ${days} days: ${fmt(fv)}`,
+    '',
+    'Month-by-month (30-day months):',
+    ...schedule.map(row => `Month ${row.month} (${row.days} days): ${fmt(row.value)}`)
+  ];
+
+  document.getElementById('out').textContent = lines.join('\n');
+});
+</script>
